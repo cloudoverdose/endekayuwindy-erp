@@ -163,7 +163,7 @@
                     <label for="pay-amount" class="form-label fw-semibold">${t('fin.payAmountReq')}</label>
                     <div class="input-group">
                       <span class="input-group-text bg-light">Rp</span>
-                      <input type="number" step="1000" min="1" class="form-control" id="pay-amount" required placeholder="0">
+                      <input type="number" step="1" min="1" class="form-control" id="pay-amount" required placeholder="0">
                     </div>
                     <div class="form-text small">${t('fin.payAmountHint')}</div>
                   </div>
@@ -182,10 +182,10 @@
                   </div>
 
                   <div class="d-flex gap-2">
-                    <button type="button" class="btn btn-sm btn-outline-secondary flex-grow-1" id="btn-pay-partial">
+                    <button type="button" class="btn btn-sm btn-outline-secondary flex-grow-1" id="btn-pay-partial" aria-pressed="false">
                       ${t('fin.payHalf')}
                     </button>
-                    <button type="button" class="btn btn-sm btn-outline-secondary flex-grow-1" id="btn-pay-full">
+                    <button type="button" class="btn btn-sm btn-outline-secondary flex-grow-1" id="btn-pay-full" aria-pressed="false">
                       ${t('fin.payFull')}
                     </button>
                   </div>
@@ -226,7 +226,18 @@
       // Payment Modal logic
       const payModalEl = document.getElementById('paymentModal');
       const bsPayModal = new window.bootstrap.Modal(payModalEl);
+      const payAmountInput = document.getElementById('pay-amount');
+      const partialPayBtn = document.getElementById('btn-pay-partial');
+      const fullPayBtn = document.getElementById('btn-pay-full');
       let activeInvoice = null;
+
+      function setQuickPayActive(activeBtn) {
+        [partialPayBtn, fullPayBtn].forEach(btn => {
+          const isActive = btn === activeBtn;
+          btn.classList.toggle('active', isActive);
+          btn.setAttribute('aria-pressed', isActive ? 'true' : 'false');
+        });
+      }
 
       container.querySelectorAll('.record-pay-btn').forEach(btn => {
         btn.addEventListener('click', function() {
@@ -239,23 +250,30 @@
             document.getElementById('modal-total-amt').textContent = utils.formatRupiah(activeInvoice.total_amount);
             document.getElementById('modal-paid-amt').textContent = utils.formatRupiah(activeInvoice.paid_amount);
             document.getElementById('modal-balance-amt').textContent = utils.formatRupiah(activeInvoice.balance);
-            document.getElementById('pay-amount').value = activeInvoice.balance;
+            payAmountInput.value = activeInvoice.balance;
+            setQuickPayActive(fullPayBtn);
             document.getElementById('payment-error-alert').innerHTML = '';
             bsPayModal.show();
           }
         });
       });
 
+      payAmountInput.addEventListener('input', function() {
+        setQuickPayActive(null);
+      });
+
       // Quick Pay Buttons
-      document.getElementById('btn-pay-partial').addEventListener('click', function() {
+      partialPayBtn.addEventListener('click', function() {
         if (activeInvoice) {
-          document.getElementById('pay-amount').value = Math.round(activeInvoice.balance / 2);
+          payAmountInput.value = Math.round(activeInvoice.balance / 2);
+          setQuickPayActive(partialPayBtn);
         }
       });
 
-      document.getElementById('btn-pay-full').addEventListener('click', function() {
+      fullPayBtn.addEventListener('click', function() {
         if (activeInvoice) {
-          document.getElementById('pay-amount').value = activeInvoice.balance;
+          payAmountInput.value = activeInvoice.balance;
+          setQuickPayActive(fullPayBtn);
         }
       });
 

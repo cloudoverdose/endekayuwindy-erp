@@ -165,6 +165,13 @@ textarea:disabled,
   --bs-btn-active-border-color: var(--garis);
 }
 
+.btn-outline-secondary.active,
+.btn-outline-secondary[aria-pressed="true"] {
+  background-color: var(--nila-soft);
+  border-color: var(--nila);
+  color: var(--nila);
+}
+
 /* Bootstrap form controls and focus ring */
 .form-control,
 .form-select {

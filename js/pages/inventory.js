@@ -132,12 +132,12 @@
                     </div>
                     <div class="col-6">
                       <label for="mat-unit-cost" class="form-label fw-semibold">${t('inv.unitCostReq')}</label>
-                      <input type="number" step="1000" min="0" class="form-control" id="mat-unit-cost" required value="100000">
+                      <input type="number" step="1" min="0" class="form-control" id="mat-unit-cost" required value="100000">
                     </div>
                   </div>
                   <div class="mb-3" id="initial-stock-group">
                     <label for="mat-current-stock" class="form-label fw-semibold">${t('inv.openingStock')}</label>
-                    <input type="number" step="0.01" min="0" class="form-control" id="mat-current-stock" value="10">
+                    <input type="number" step="0.001" min="0" class="form-control" id="mat-current-stock" value="10">
                   </div>
                 </div>
                 <div class="modal-footer">
@@ -267,7 +267,7 @@
                     <label for="stockin-total-cost" class="form-label fw-semibold">${t('stockIn.costReq')}</label>
                     <div class="input-group">
                       <span class="input-group-text bg-light">Rp</span>
-                      <input type="number" step="1000" min="1" class="form-control" id="stockin-total-cost" required placeholder="0">
+                      <input type="number" step="1" min="1" class="form-control" id="stockin-total-cost" required placeholder="0">
                     </div>
                   </div>
                 </div>

@@ -9,14 +9,19 @@ Dokumen ini berisi panduan demo menyeluruh untuk menguji dan mempresentasikan **
 ## 0. Persiapan Demo
 
 ### Cara Menjalankan Aplikasi
-- **Cara cepat:** klik dua kali `index.html` di file explorer.
-- **Server lokal (opsional):**
+- **GitHub Pages (utama):** buka langsung link GitHub Pages proyek ini (`https://<username>.github.io/<nama-repo>/`). Pastikan perangkat tersambung ke internet saat demo agar font (`Plus Jakarta Sans`), Bootstrap `5.3.3`, Bootstrap Icons `1.11.3`, dan Chart.js termuat dari CDN.
+- **Cadangan lokal (opsional):** klik dua kali `index.html` di file explorer, atau jalankan server lokal:
   ```bash
   python -m http.server 8080
   # atau
   npx -y serve -l 8080 ./
   ```
   Lalu buka `http://localhost:8080`.
+
+### Catatan Penyimpanan Data (`localStorage`)
+- Aplikasi ini tidak memakai database server; seluruh 14 tabel (`erp_endek_*`), sesi login (`erp_endek_session`), dan bahasa (`ui_lang`) disimpan lokal di **`localStorage` browser** per perangkat/domain.
+- Perubahan data di satu browser/laptop tidak otomatis tampil di browser atau perangkat lain, dan tiap pengunjung baru otomatis memuat *seed data* awal dari `js/seed.js`.
+- Jika browser yang dipakai demo sudah pernah digunakan latihan di link GitHub Pages, login sebagai **Owner** lalu klik **Reset Demo Data to Initial State** di `#/settings` terlebih dahulu agar kode urut (`SO-005`, `PO-005`, `INV-004`) dan stok cocok dengan skenario.
 
 ### Akun Demo & Hak Akses (RBAC)
 | Role | Username | Password | Hak Akses |
@@ -260,12 +265,12 @@ Buka **Sales & Custom Order -> New Custom Order** (`#/sales/orders/new`).
 
 ### 10.1 Verifikasi Update Live Dashboard & Persistensi `localStorage`
 1. Buka **Dashboard (`#/dashboard`)**: seluruh 6 widget (Sales, Stock level termasuk Indigo Dye aman & bar stok warna cerah, Status doughnut + 4 stage boxes, Production progress, Unpaid invoices, dan Profit chart) telah memperhitungkan semua transaksi baru.
-2. Tekan **`F5` / `Ctrl+R`** untuk me-refresh browser.
-   - **Hasil:** Sesi pengguna, `SO-005`, `PO-005`, `INV-004`, stok terbaru, dan ledger keuangan tetap bertahan (tersimpan di `localStorage`).
+2. Tekan **`F5` / `Ctrl+R`** untuk me-refresh browser (tetap aman di GitHub Pages tanpa error 404 karena memakai *hash routing* `#/...`).
+   - **Hasil:** Sesi pengguna, `SO-005`, `PO-005`, `INV-004`, stok terbaru, dan ledger keuangan tetap bertahan di `localStorage` browser pada domain tersebut.
 
 ### 10.2 Tampilan Responsif & Konsistensi UI
 1. Buka Developer Tools browser dan uji lebar **`1440px`**, **`768px`**, dan **`375px`** (mobile):
-   - Di `375px`: sidebar tersembunyi menjadi *hamburger drawer* (`Escape` atau klik backdrop menutup drawer), tabel lebar menggulir horizontal di dalam panel kartu putih tanpa keluar dari sudut membulat (`12px`), grafik tidak menembus garis *ikat edge* di paling atas saat digulir, serta info user/tombol logout hanya ada satu di topbar.
+   - Di `375px`: sidebar tersembunyi menjadi *hamburger drawer* (`Escape` atau klik backdrop menutup drawer), t   abel lebar menggulir horizontal di dalam panel kartu putih tanpa keluar dari sudut membulat (`12px`), grafik tidak menembus garis *ikat edge* di paling atas saat digulir, serta info user/tombol logout hanya ada satu di topbar.
 2. Uji toggle **`EN | ID`** pada halaman Dashboard, Orders, Inventory, dan Finance untuk memastikan seluruh label UI dan status badge berganti bahasa tanpa error di console.
 
 ### 10.3 Export Snapshot & Reset Demo Data (`#/settings`, khusus Owner)
