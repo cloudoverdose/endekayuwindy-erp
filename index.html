@@ -1,0 +1,244 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Endek Ayuwindy Bali - Web-Based ERP Prototype</title>
+  <meta name="description" content="Integrated Order-to-Cash ERP Prototype for Endek Ayuwindy Bali (Singaraja). Features sales custom orders, production workflow, inventory stock card, and financial ledger.">
+
+  <!-- Google Fonts: Plus Jakarta Sans -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+  <!-- Bootstrap 5.3 & Bootstrap Icons via CDN -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+
+  <!-- Custom Stylesheet with Balinese Textile Aesthetic -->
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <div class="ikat-edge ikat-edge--thin" id="app-ikat-edge" aria-hidden="true"></div>
+
+  <!-- App Layout -->
+  <div id="app-layout">
+    <!-- Backdrop for mobile sidebar toggle -->
+    <div class="sidebar-backdrop" id="sidebar-backdrop"></div>
+
+    <!-- Sidebar Navigation -->
+    <aside id="sidebar" aria-label="Primary navigation">
+      <div class="sidebar-header">
+        <div class="brand-icon" aria-hidden="true">
+          <i class="bi bi-flower1"></i>
+        </div>
+        <div class="brand-text">
+          <h1>Ayuwindy</h1>
+          <small data-i18n="app.subtitle">Endek ERP Bali</small>
+        </div>
+      </div>
+
+      <!-- Dynamic Role-Filtered Menu Items -->
+      <nav class="sidebar-menu" id="sidebar-menu-items">
+        <!-- Rendered by router.js based on role -->
+      </nav>
+    </aside>
+
+    <!-- Main Content Wrapper -->
+    <div id="main-wrapper">
+      <!-- Topbar Header -->
+      <header id="topbar">
+        <div class="topbar-left">
+          <button type="button" class="sidebar-toggle-btn" id="sidebar-toggle" data-i18n-title="nav.toggleMenu" aria-label="Toggle navigation" aria-expanded="false" aria-controls="sidebar">
+            <i class="bi bi-list" aria-hidden="true"></i>
+          </button>
+          <div class="page-breadcrumb" id="topbar-breadcrumb">
+            Dashboard
+          </div>
+        </div>
+
+        <div class="topbar-right">
+          <div class="lang-switch" role="group" aria-label="Language switch">
+            <button type="button" class="lang-btn is-active" data-lang="en" aria-pressed="true">EN</button>
+            <span class="lang-sep" aria-hidden="true">|</span>
+            <button type="button" class="lang-btn" data-lang="id" aria-pressed="false">ID</button>
+          </div>
+          <div class="user-profile-badge d-none d-sm-flex">
+            <div class="user-avatar current-user-avatar" aria-hidden="true">A</div>
+            <div class="user-info">
+              <div class="user-name current-user-name">User Name</div>
+              <span class="user-role-badge current-user-role">Role</span>
+            </div>
+          </div>
+          <button type="button" class="btn btn-sm btn-outline-secondary d-flex align-items-center gap-1 logout-btn">
+            <i class="bi bi-box-arrow-right" aria-hidden="true"></i>
+            <span class="d-none d-md-inline" data-i18n="nav.logout">Logout</span>
+          </button>
+        </div>
+      </header>
+
+      <!-- Dynamic Page Content Container -->
+      <main id="main-content">
+        <!-- Injected by router handlers -->
+      </main>
+    </div>
+  </div>
+
+  <!-- Global Floating Toast Container -->
+  <div id="toast-container" class="toast-container"></div>
+
+  <!-- CDN Dependencies: Bootstrap 5.3 & Chart.js -->
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.2/dist/chart.umd.min.js"></script>
+
+  <!-- Script tags in exact required order (PRD Section 11):
+       i18n -> utils -> db -> seed -> services -> auth -> pages -> router -->
+  <script src="js/i18n.js"></script>
+  <script src="js/utils.js"></script>
+  <script src="js/db.js"></script>
+  <script src="js/seed.js"></script>
+
+  <!-- Services -->
+  <script src="js/services/salesService.js"></script>
+  <script src="js/services/inventoryService.js"></script>
+  <script src="js/services/productionService.js"></script>
+  <script src="js/services/financeService.js"></script>
+
+  <!-- Authentication & Roles -->
+  <script src="js/auth.js"></script>
+
+  <!-- Pages -->
+  <script src="js/pages/login.js"></script>
+  <script src="js/pages/dashboard.js"></script>
+  <script src="js/pages/sales.js"></script>
+  <script src="js/pages/inventory.js"></script>
+  <script src="js/pages/production.js"></script>
+  <script src="js/pages/finance.js"></script>
+  <script src="js/pages/settings.js"></script>
+
+  <!-- Router & Initialization -->
+  <script src="js/router.js"></script>
+
+  <script>
+    document.addEventListener('DOMContentLoaded', function() {
+      // 1. Seed database if not yet seeded
+      db.seedIfEmpty();
+
+      // Mobile sidebar drawer listeners
+      const sidebar = document.getElementById('sidebar');
+      const backdrop = document.getElementById('sidebar-backdrop');
+      const toggleBtn = document.getElementById('sidebar-toggle');
+      const menuContainer = document.getElementById('sidebar-menu-items');
+
+      function setSidebarOpen(isOpen, restoreFocus) {
+        if (!sidebar || !backdrop) return;
+        sidebar.classList.toggle('show', isOpen);
+        backdrop.classList.toggle('show', isOpen);
+        if (toggleBtn) {
+          toggleBtn.setAttribute('aria-expanded', isOpen ? 'true' : 'false');
+          if (!isOpen && restoreFocus) toggleBtn.focus();
+        }
+      }
+
+      if (toggleBtn) {
+        toggleBtn.addEventListener('click', function() {
+          const isOpen = sidebar && sidebar.classList.contains('show');
+          setSidebarOpen(!isOpen, false);
+        });
+      }
+      if (backdrop) {
+        backdrop.addEventListener('click', function() {
+          setSidebarOpen(false, true);
+        });
+      }
+      if (menuContainer) {
+        menuContainer.addEventListener('click', function(e) {
+          if (window.innerWidth < 992 && e.target.closest('.nav-link-custom')) {
+            setSidebarOpen(false, false);
+          }
+        });
+      }
+      document.addEventListener('keydown', function(e) {
+        if (e.key === 'Escape' && sidebar && sidebar.classList.contains('show')) {
+          setSidebarOpen(false, true);
+        }
+      });
+
+      // 3. Logout Buttons
+      document.querySelectorAll('.logout-btn').forEach(btn => {
+        btn.addEventListener('click', function() {
+          utils.showConfirmModal(t('nav.logoutConfirmTitle'), t('nav.logoutConfirmBody'), function() {
+            auth.logout();
+          }, t('nav.logoutConfirmBtn'));
+        });
+      });
+
+      // 4. Register all application routes (PRD Section 7)
+      router.addRoute('#/login', pageLogin, 'route.signIn');
+      router.addRoute('#/dashboard', pageDashboard, 'route.dashboard', [{ label: 'route.dashboard', link: '#/dashboard' }]);
+
+      // Sales Routes
+      router.addRoute('#/sales/customers', pageSalesCustomers, 'route.customers', [
+        { label: 'nav.sales', link: '#/sales/orders' }, { label: 'route.customers', link: '#/sales/customers' }
+      ]);
+      router.addRoute('#/sales/orders', pageSalesOrders, 'route.orders', [
+        { label: 'nav.sales', link: '#/sales/orders' }, { label: 'route.orders', link: '#/sales/orders' }
+      ]);
+      router.addRoute('#/sales/orders/new', pageSalesOrderNew, 'route.newOrder', [
+        { label: 'nav.sales', link: '#/sales/orders' }, { label: 'route.newOrder', link: '#/sales/orders/new' }
+      ]);
+      router.addRoute('#/sales/orders/:id', pageSalesOrderDetail, 'route.orderDetail', [
+        { label: 'nav.sales', link: '#/sales/orders' }, { label: 'route.orderDetail', link: '' }
+      ]);
+      router.addRoute('#/sales/deliveries', pageSalesDeliveries, 'route.deliveries', [
+        { label: 'nav.sales', link: '#/sales/orders' }, { label: 'route.deliveries', link: '#/sales/deliveries' }
+      ]);
+
+      // Inventory Routes
+      router.addRoute('#/inventory/materials', pageInventoryMaterials, 'route.materials', [
+        { label: 'nav.inventory', link: '#/inventory/materials' }, { label: 'route.materials', link: '#/inventory/materials' }
+      ]);
+      router.addRoute('#/inventory/stock-in', pageInventoryStockIn, 'route.stockIn', [
+        { label: 'nav.inventory', link: '#/inventory/materials' }, { label: 'route.stockIn', link: '#/inventory/stock-in' }
+      ]);
+      router.addRoute('#/inventory/stock-card/:materialId', pageInventoryStockCard, 'route.stockCard', [
+        { label: 'nav.inventory', link: '#/inventory/materials' }, { label: 'route.stockCard', link: '' }
+      ]);
+      router.addRoute('#/inventory/stock-count', pageInventoryStockCount, 'route.stockCount', [
+        { label: 'nav.inventory', link: '#/inventory/materials' }, { label: 'route.stockCount', link: '#/inventory/stock-count' }
+      ]);
+
+      // Production Routes
+      router.addRoute('#/production/orders', pageProductionOrders, 'route.productionOrders', [
+        { label: 'nav.production', link: '#/production/orders' }, { label: 'route.productionOrders', link: '#/production/orders' }
+      ]);
+      router.addRoute('#/production/orders/:id', pageProductionDetail, 'route.productionDetail', [
+        { label: 'nav.production', link: '#/production/orders' }, { label: 'route.productionDetail', link: '' }
+      ]);
+
+      // Finance Routes
+      router.addRoute('#/finance/invoices', pageFinanceInvoices, 'route.invoices', [
+        { label: 'nav.finance', link: '#/finance/invoices' }, { label: 'route.invoices', link: '#/finance/invoices' }
+      ]);
+      router.addRoute('#/finance/payments', pageFinancePayments, 'route.payments', [
+        { label: 'nav.finance', link: '#/finance/invoices' }, { label: 'route.payments', link: '#/finance/payments' }
+      ]);
+      router.addRoute('#/finance/transactions', pageFinanceTransactions, 'route.transactions', [
+        { label: 'nav.finance', link: '#/finance/invoices' }, { label: 'route.transactions', link: '#/finance/transactions' }
+      ]);
+      router.addRoute('#/finance/profit', pageFinanceProfit, 'route.profit', [
+        { label: 'nav.finance', link: '#/finance/invoices' }, { label: 'route.profit', link: '#/finance/profit' }
+      ]);
+
+      // Settings (Owner)
+      router.addRoute('#/settings', pageSettings, 'route.settings', [
+        { label: 'nav.system', link: '#/settings' }, { label: 'route.settings', link: '#/settings' }
+      ]);
+
+      // 5. Sync language UI and start router
+      i18n.syncSwitchUI();
+      router.init();
+    });
+  </script>
+</body>
+</html>
